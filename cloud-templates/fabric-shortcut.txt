@@ -1,0 +1,29 @@
+======================================================================
+MICROSOFT FABRIC ONELAKE SHORTCUT SPECIFICATION
+======================================================================
+
+Target Environment: Microsoft Fabric Lakehouse Workspace
+Data Platform Strategy: Zero-Copy Integration (Direct Lake Architecture)
+
+----------------------------------------------------------------------
+1. SHORTCUT CONFIGURATION PROPERTIES
+----------------------------------------------------------------------
+Shortcut Name:       shortcut_gold_nz_powerstream
+Target Store Type:   Azure Data Lake Storage Gen2 (ADLS Gen2)
+Authentication Type: Organizational Account / Managed Identity (OAuth 2.0)
+Root Path:           https://strnzpowerstreamprod.dfs.core.windows.net/gold/
+
+----------------------------------------------------------------------
+2. SCHEMATIC SHORTCUT MAPPING
+----------------------------------------------------------------------
+[External Azure Storage Tier]              [Microsoft Fabric OneLake Workspace]
+ADLS Gen2 Container:                       OneLake Directory:
+└── /gold                                  └── /Tables
+    ├── /fact_weather  =====================>  └── /fact_weather (Delta Format)
+    └── /dim_date      =====================>  └── /dim_date     (Delta Format)
+
+----------------------------------------------------------------------
+3. CORE ANALYTICAL ADVANTAGES FOR BI
+----------------------------------------------------------------------
+- Zero Data Movement: Eliminates standard multi-stage ETL copying costs into separate relational structures.
+- Direct Lake Reporting Tier: Surfaces these mapped tables directly to Power BI semantic data models without data translation delays, avoiding sluggish DirectQuery performance and resource-heavy scheduling constraints.

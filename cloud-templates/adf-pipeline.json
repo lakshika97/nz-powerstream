@@ -1,0 +1,57 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "resources": [
+        {
+            "name": "pipeline_nz_powerstream_ingest",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "properties": {
+                "description": "Daily scheduled orchestration pipeline to extract raw weather metrics from environmental APIs and stage to ADLS Gen2 Bronze.",
+                "activities": [
+                    {
+                        "name": "Fetch_OpenMeteo_Waitaki_Hydro",
+                        "type": "WebActivity",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 3,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "typeProperties": {
+                            "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-44.19&longitude=170.21&hourly=precipitation,wind_speed_10m,temperature_2m&timezone=Pacific/Auckland",
+                            "method": "GET"
+                        }
+                    },
+                    {
+                        "name": "Stage_To_ADLS_Gen2_Bronze",
+                        "type": "Copy",
+                        "dependsOn": [
+                            {
+                                "activity": "Fetch_OpenMeteo_Waitaki_Hydro",
+                                "dependencyConditions": ["Succeeded"]
+                            }
+                        ],
+                        "typeProperties": {
+                            "source": {
+                                "type": "RestSource"
+                            },
+                            "sink": {
+                                "type": "AzureBlobFSSink",
+                                "copyBehavior": "PreserveHierarchy"
+                            }
+                        },
+                        "outputs": [
+                            {
+                                "referenceName": "ds_adls_gen2_bronze_weather",
+                                "type": "DatasetReference"
+                            }
+                        ]
+                    }
+                ],
+                "annotations": ["NZ-PowerStream", "Ingestion"]
+            }
+        }
+    ]
+}
